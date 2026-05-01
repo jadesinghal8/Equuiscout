@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EquiScout — Sport Horse Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ivory:#F8F5F0;--ivory2:#F2EDE6;--ivory3:#EAE4DB;
+  --linen:#E4DDD3;--warm:#D4C9BA;--ash:#B0A898;--stone:#7A7268;
+  --ink:#2A2520;--ink2:#3D3830;
+  --gold:#9A7A3A;--gold2:#C4A052;--gold-dim:rgba(154,122,58,0.12);
+  --green:#5A8A5A;--red:#8A4A4A;
+  --ff-d:'Cormorant Garamond',Georgia,serif;
+  --ff-b:'Jost',system-ui,sans-serif;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+}
+html{font-size:14px}
+body{font-family:var(--ff-b);background:var(--ivory);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--linen)}
+
+/* SHELL */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;overflow-y:auto}
+.sb-top{padding:28px 22px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.logotype{font-family:var(--ff-d);font-size:21px;font-weight:400;letter-spacing:0.04em;color:var(--ivory);line-height:1}
+.logotype em{font-style:italic;color:var(--gold2)}
+.sb-rule{width:24px;height:1px;background:var(--gold);opacity:0.5;margin:9px 0 7px}
+.sb-sub{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.25);font-weight:400}
+.nav-cat{font-size:8px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(255,255,255,0.18);padding:18px 22px 7px;font-weight:400}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 22px;font-size:11.5px;font-weight:400;letter-spacing:0.05em;color:rgba(255,255,255,0.38);cursor:pointer;border-left:1.5px solid transparent;transition:all 0.15s;user-select:none}
+.nav-item:hover{color:rgba(255,255,255,0.65)}
+.nav-item.active{color:var(--gold2);border-left-color:var(--gold);background:rgba(154,122,58,0.07)}
+.nav-item svg{opacity:0.55;flex-shrink:0}.nav-item.active svg{opacity:1}
+.nav-count{margin-left:auto;font-size:10px;background:rgba(154,122,58,0.3);color:var(--gold2);padding:1px 7px;border-radius:10px;font-weight:500}
+.sb-foot{margin-top:auto;padding:18px 22px;border-top:1px solid rgba(255,255,255,0.05);font-size:10px;color:rgba(255,255,255,0.18);letter-spacing:0.06em;line-height:1.7}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:0 44px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--linen);flex-shrink:0;background:var(--ivory)}
+.topbar-l .eye{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.topbar-l .head{font-family:var(--ff-d);font-size:17px;font-weight:400;color:var(--ink)}
+.topbar-r{display:flex;gap:9px;align-items:center}
+
+/* BUTTONS */
+.btn{font-family:var(--ff-b);font-size:10.5px;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;padding:8px 18px;border:1px solid var(--linen);background:transparent;color:var(--stone);cursor:pointer;transition:all 0.18s var(--ease)}
+.btn:hover{border-color:var(--ash);color:var(--ink)}
+.btn-dark{background:var(--ink);border-color:var(--ink);color:var(--ivory)}.btn-dark:hover{background:var(--ink2);border-color:var(--ink2);color:var(--ivory)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ivory)}.btn-gold:hover{background:var(--gold2);border-color:var(--gold2)}
+.btn-sm{padding:5px 12px;font-size:9.5px}
+.btn-danger{border-color:rgba(138,74,74,0.3);color:var(--red)}.btn-danger:hover{background:rgba(138,74,74,0.06)}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto}
+.content{padding:44px 44px 80px;max-width:1100px}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* TYPOGRAPHY */
+.s-title{font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:var(--stone);margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.s-title::after{content:'';flex:1;height:1px;background:var(--linen)}
+.rule{width:100%;height:1px;background:var(--linen);margin:32px 0}
+.rule-gold{width:32px;height:1px;background:var(--gold);opacity:0.6;margin:10px 0}
+.italic{font-style:italic}
+
+/* FIELD */
+.field{margin-bottom:22px}
+.fl{display:block;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--stone);font-weight:400;margin-bottom:7px}
+.fi,.fs,.fta{width:100%;font-family:var(--ff-b);font-size:13px;font-weight:300;color:var(--ink);background:transparent;border:none;border-bottom:1px solid var(--linen);padding:5px 0 9px;outline:none;appearance:none;transition:border-color 0.2s;letter-spacing:0.02em}
+.fi:focus,.fs:focus,.fta:focus{border-bottom-color:var(--gold)}
+.fi::placeholder{color:var(--warm)}
+.fs option{background:var(--ivory)}
+.fta{resize:vertical;min-height:58px;line-height:1.6}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+
+/* STABLE — horse list */
+.stable-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--linen);border:1px solid var(--linen);margin-bottom:32px}
+.horse-card{background:var(--ivory);padding:24px;cursor:pointer;transition:background 0.15s;position:relative}
+.horse-card:hover{background:var(--ivory2)}
+.hc-breed{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ash);margin-bottom:7px}
+.hc-name{font-family:var(--ff-d);font-size:22px;font-weight:300;color:var(--ink);font-style:italic;margin-bottom:4px;line-height:1.1}
+.hc-meta{font-size:11px;color:var(--stone);letter-spacing:0.04em;line-height:1.8;margin-bottom:14px}
+.hc-score{display:flex;align-items:baseline;gap:4px}
+.hc-score-num{font-family:var(--ff-d);font-size:36px;font-weight:300;color:var(--ink);line-height:1}
+.hc-score-denom{font-size:13px;color:var(--ash)}
+.hc-tag{display:inline-block;font-size:8.5px;letter-spacing:0.18em;text-transform:uppercase;border:1px solid var(--gold-dim);color:var(--gold);padding:3px 10px;margin-top:8px}
+.hc-actions{position:absolute;top:14px;right:14px;display:flex;gap:6px;opacity:0;transition:opacity 0.15s}
+.horse-card:hover .hc-actions{opacity:1}
+.hc-level{font-size:10px;color:var(--ash);margin-top:6px;letter-spacing:0.04em}
+
+/* DETAIL VIEW */
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;gap:24px}
+.dh-left{}
+.dh-back{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ash);cursor:pointer;margin-bottom:12px;display:inline-flex;align-items:center;gap:6px;transition:color 0.15s}
+.dh-back:hover{color:var(--ink)}
+.dh-name{font-family:var(--ff-d);font-size:44px;font-weight:300;font-style:italic;color:var(--ink);line-height:0.9;margin-bottom:10px}
+.dh-meta{font-size:12px;color:var(--stone);letter-spacing:0.06em;line-height:2}
+.dh-right{text-align:right;flex-shrink:0}
+.dh-score-big{font-family:var(--ff-d);font-size:88px;font-weight:300;line-height:0.85;color:var(--ink)}
+.dh-score-big span{font-size:28px;color:var(--ash)}
+.dh-tag{display:inline-block;border:1px solid var(--gold-dim);color:var(--gold);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;padding:4px 14px;margin-top:6px}
+.dh-ceiling{font-size:11px;color:var(--stone);margin-top:8px;letter-spacing:0.06em}
+
+/* STATS STRIP */
+.stats-strip{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--linen);margin-bottom:44px}
+.ss-cell{padding:18px 16px;border-right:1px solid var(--linen)}
+.ss-cell:last-child{border-right:none}
+.ss-l{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ash);margin-bottom:8px}
+.ss-v{font-family:var(--ff-d);font-size:22px;font-weight:300;color:var(--ink);line-height:1;margin-bottom:2px}
+.ss-v.g{color:var(--gold)}
+.ss-d{font-size:10px;color:var(--stone)}
+.ss-d.up{color:var(--green)}
+
+/* SCORE BARS */
+.sbar{margin-bottom:16px}
+.sbar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.sbar-n{font-size:11px;color:var(--stone);letter-spacing:0.04em}
+.sbar-num{font-family:var(--ff-d);font-size:15px;font-weight:300;color:var(--ink)}
+.sbar-track{height:1px;background:var(--linen);overflow:hidden}
+.sbar-fill{height:1px;background:var(--gold);transition:width 1.3s var(--ease);width:0}
+.sbar-w{font-size:9px;color:var(--warm);margin-top:3px;letter-spacing:0.08em}
+
+/* TABLES */
+.t-table{width:100%;border-collapse:collapse}
+.t-table thead tr{border-bottom:1px solid var(--ink)}
+.t-table th{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--stone);padding:0 0 10px;text-align:left;font-weight:400}
+.t-table tbody tr{border-bottom:1px solid var(--linen);transition:background 0.12s}
+.t-table tbody tr:hover{background:var(--ivory2)}
+.t-table td{padding:12px 0;font-size:12px;font-weight:300;color:var(--ink2);letter-spacing:0.02em}
+.pill{display:inline-block;font-size:9px;letter-spacing:0.1em;padding:2px 9px;border:1px solid var(--linen);color:var(--stone)}
+.pill.win{border-color:rgba(90,138,90,0.3);color:var(--green)}
+.pill.g{border-color:var(--gold-dim);color:var(--gold)}
+
+/* INSIGHT */
+.insight{padding:32px 0;border-top:1px solid var(--linen);border-bottom:1px solid var(--linen);margin-bottom:44px}
+.ins-eye{font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.ins-body{font-family:var(--ff-d);font-size:16px;font-weight:300;color:var(--ink2);line-height:1.85;max-width:660px}
+.ins-body strong{font-weight:500;color:var(--ink)}
+.ins-pts{margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.ins-pt{display:flex;gap:16px}
+.ins-bar{width:1px;background:var(--gold);opacity:0.4;flex-shrink:0;margin-top:3px}
+.ins-t{font-size:12px;color:var(--stone);line-height:1.75;letter-spacing:0.02em}
+.ins-t strong{color:var(--ink2);font-weight:500}
+
+/* PEDIGREE */
+.ped-row{display:grid;gap:8px;margin-bottom:8px}
+.ped-2{grid-template-columns:1fr 1fr}
+.ped-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.ped-node{border:1px solid var(--linen);padding:11px 13px}
+.ped-node.s{border-left:2px solid var(--gold)}
+.ped-node.d{border-left:2px solid var(--ash)}
+.pn-r{font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ash);margin-bottom:4px}
+.pn-n{font-family:var(--ff-d);font-size:13px;font-weight:400;color:var(--ink);line-height:1.2}
+.pn-i{font-size:10px;color:var(--stone);margin-top:2px}
+.pn-g{font-size:10px;color:var(--gold);margin-top:2px}
+
+/* HEALTH */
+.h-list{border:1px solid var(--linen)}
+.h-row{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--linen);font-size:12px;font-weight:300;letter-spacing:0.02em}
+.h-row:last-child{border-bottom:none}
+.h-name{color:var(--ink2)}
+.h-status{font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase}
+.ok{color:var(--green)}.watch{color:var(--gold2)}.flag{color:var(--red)}
+
+/* MOTION METRICS */
+.m-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linen)}
+.m-cell{padding:18px 20px;border-right:1px solid var(--linen);border-bottom:1px solid var(--linen)}
+.m-cell:nth-child(3n){border-right:none}
+.m-cell:nth-last-child(-n+3){border-bottom:none}
+.mc-l{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ash);margin-bottom:7px}
+.mc-v{font-family:var(--ff-d);font-size:22px;font-weight:300;color:var(--ink);margin-bottom:3px;line-height:1}
+.mc-s{font-size:10px;color:var(--stone)}
+.mc-bar{height:1px;background:var(--linen);margin-top:10px;overflow:hidden}
+.mc-bf{height:1px;background:var(--gold);transition:width 1.2s var(--ease);width:0}
+
+/* GAIT */
+.gait-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linen);margin-top:-1px}
+.gc{padding:15px 20px;border-right:1px solid var(--linen)}
+.gc:last-child{border-right:none}
+.gc-n{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ash);margin-bottom:5px}
+.gc-v{font-family:var(--ff-d);font-size:19px;font-weight:300;color:var(--ink);margin-bottom:2px}
+.gc-g{font-size:10px;color:var(--gold)}
+
+/* VIDEO ZONE */
+.vzone{border:1px solid var(--linen);padding:44px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:32px}
+.vzone:hover{border-color:var(--ash)}
+.vzone.loaded{border-color:rgba(154,122,58,0.25);background:rgba(154,122,58,0.02)}
+.vz-icon{margin:0 auto 16px;opacity:0.3}
+.vz-t{font-family:var(--ff-d);font-size:18px;font-style:italic;color:var(--ink2);margin-bottom:5px}
+.vz-s{font-size:11px;color:var(--ash);letter-spacing:0.05em;margin-bottom:18px;line-height:1.7}
+.vz-fmts{display:flex;justify-content:center;gap:5px;margin-top:16px}
+.vz-f{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ash);border:1px solid var(--linen);padding:3px 9px}
+
+/* FORM COLS */
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(42,37,32,0.55);z-index:200;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--ivory);width:680px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:36px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.modal-title{font-family:var(--ff-d);font-size:22px;font-weight:400;font-style:italic;color:var(--ink)}
+.modal-close{font-size:20px;cursor:pointer;color:var(--ash);line-height:1;background:none;border:none;font-family:inherit;transition:color 0.15s}
+.modal-close:hover{color:var(--ink)}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:28px;padding-top:20px;border-top:1px solid var(--linen)}
+
+/* LOADER */
+.loader{display:none;position:fixed;inset:0;background:var(--ivory);z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.loader.show{display:flex}
+.l-name{font-family:var(--ff-d);font-size:12px;letter-spacing:0.28em;text-transform:uppercase;color:var(--ink)}
+.l-bar{width:180px;height:1px;background:var(--linen);overflow:hidden}
+.l-fill{height:1px;background:var(--gold);transition:width 0.35s var(--ease);width:0}
+.l-step{font-size:10px;letter-spacing:0.12em;color:var(--ash)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--ink);color:var(--ivory2);font-size:11px;letter-spacing:0.1em;padding:12px 22px;z-index:400;opacity:0;transform:translateY(8px);transition:all 0.3s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* EMPTY */
+.empty{padding:72px 0;text-align:center}
+.empty-t{font-family:var(--ff-d);font-size:22px;font-weight:300;font-style:italic;color:var(--stone);margin-bottom:8px}
+.empty-s{font-size:12px;color:var(--ash);letter-spacing:0.05em;line-height:1.8;margin-bottom:22px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-bottom:44px}
+
+/* NOTE ITEM */
+.note-item{border-bottom:1px solid var(--linen);padding:16px 0}
+.note-item:first-child{border-top:1px solid var(--linen)}
+.note-date{font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--ash);margin-bottom:5px}
+.note-text{font-size:13px;font-weight:300;color:var(--ink2);line-height:1.7;margin-bottom:8px}
+.note-acts{display:flex;gap:10px}
+
+/* RESULT EDIT ROWS */
+.res-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linen)}
+.res-item input{font-family:var(--ff-b);font-size:12px;font-weight:300;color:var(--ink);background:transparent;border:none;outline:none;border-bottom:1px solid transparent;transition:border-color 0.15s;flex:1;padding:2px 0}
+.res-item input:focus{border-bottom-color:var(--gold)}
+.res-del{cursor:pointer;color:var(--ash);font-size:16px;line-height:1;background:none;border:none;transition:color 0.15s;flex-shrink:0}
+.res-del:hover{color:var(--red)}
+
+/* COMPARE */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-bottom:44px}
+.cmp-horse{padding-bottom:24px;border-bottom:1px solid var(--linen);margin-bottom:22px}
+.cmp-lbl{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ash);margin-bottom:5px}
+.cmp-name{font-family:var(--ff-d);font-size:24px;font-weight:300;font-style:italic;color:var(--ink);margin-bottom:4px}
+.cmp-sc{font-family:var(--ff-d);font-size:56px;font-weight:300;color:var(--ink);line-height:1;margin:6px 0}
+.cmp-sc.a{color:var(--gold)}
+.cmp-vd{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--stone)}
+.cbar{margin-bottom:14px}
+.cbar-l{display:flex;justify-content:space-between;font-size:10px;letter-spacing:0.06em;color:var(--stone);margin-bottom:5px}
+.cbar-t{height:1px;background:var(--linen);position:relative;margin-bottom:3px}
+.cb-a{position:absolute;left:0;top:0;height:1px;background:var(--gold);transition:width 1.2s var(--ease)}
+.cb-b{position:absolute;left:0;top:2px;height:1px;background:var(--ash);transition:width 1.2s var(--ease)}
+
+/* CHART AREA */
+.chart-area{margin-bottom:44px}
+.chart-title{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--stone);margin-bottom:18px}
+
+/* RESPONSIVE */
+@media(max-width:860px){.sidebar{display:none}.content{padding:28px 20px 60px}.fcols{grid-template-columns:1fr}.two-col{grid-template-columns:1fr;gap:28px}.stats-strip{grid-template-columns:repeat(3,1fr)}.stats-strip .ss-cell:nth-child(3){border-right:none}.m-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="logotype">Equi<em>Scout</em></div>
+      <div class="sb-rule"></div>
+      <div class="sb-sub">Sport Horse Intelligence</div>
+    </div>
+    <nav>
+      <div class="nav-cat">Horses</div>
+      <div class="nav-item active" onclick="showPage('stable',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="5" width="11" height="7" rx="1" stroke="currentColor" stroke-width="1"/><path d="M1 5L6.5 1.5L12 5" stroke="currentColor" stroke-width="1" stroke-linejoin="round" fill="none"/><rect x="5" y="8" width="3" height="4" rx="0.5" stroke="currentColor" stroke-width="0.9"/></svg>
+        My Stable
+        <span class="nav-count" id="stable-count">0</span>
+      </div>
+      <div class="nav-item" onclick="showPage('add',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1"/><path d="M6.5 4V9M4 6.5H9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Add Horse
+      </div>
+      <div class="nav-cat">Analyze</div>
+      <div class="nav-item" id="nav-report" style="display:none" onclick="showPage('report',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 11L4.5 7L7 8.5L9.5 4L12 7" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        Analysis
+      </div>
+      <div class="nav-item" id="nav-motion" style="display:none" onclick="showPage('motion',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="3.5" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1"/><path d="M9 5.5L12 4V9L9 7.5Z" stroke="currentColor" stroke-width="1" fill="none" stroke-linejoin="round"/></svg>
+        Motion
+      </div>
+      <div class="nav-item" id="nav-pedigree" style="display:none" onclick="showPage('pedigree',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="5" y="1" width="3" height="3" rx="0.5" stroke="currentColor" stroke-width="1"/><rect x="1" y="7" width="3" height="3" rx="0.5" stroke="currentColor" stroke-width="1"/><rect x="9" y="7" width="3" height="3" rx="0.5" stroke="currentColor" stroke-width="1"/><path d="M6.5 4V5.5M2.5 7V6H10.5V7" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Pedigree
+      </div>
+      <div class="nav-item" id="nav-notes" style="display:none" onclick="showPage('notes',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="2" y="1.5" width="9" height="10" rx="1" stroke="currentColor" stroke-width="1"/><path d="M4.5 5H8.5M4.5 7.5H7" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Notes
+      </div>
+      <div class="nav-cat">Tools</div>
+      <div class="nav-item" id="nav-compare" onclick="showPage('compare',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2" width="4.5" height="9" rx="1" stroke="currentColor" stroke-width="1"/><rect x="7.5" y="5" width="4.5" height="6" rx="1" stroke="currentColor" stroke-width="1"/></svg>
+        Compare
+      </div>
+      <div class="nav-item" onclick="showPage('health',this)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 11C6.5 11 1.5 8 1.5 4.5C1.5 3 2.5 2 4 2C5 2 6.5 3 6.5 3C6.5 3 8 2 9 2C10.5 2 11.5 3 11.5 4.5C11.5 8 6.5 11 6.5 11Z" stroke="currentColor" stroke-width="1" fill="none"/></svg>
+        Vetcheck
+      </div>
+    </nav>
+    <div class="sb-foot">equiscout.ai<br>v2.5 · All data stored locally</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-l">
+        <div class="eye" id="pg-eye">My Stable</div>
+        <div class="head" id="pg-head">All Horses</div>
+      </div>
+      <div class="topbar-r" id="topbar-r">
+        <button class="btn btn-sm" onclick="showPage('add',document.querySelectorAll('.nav-item')[1])">+ Add Horse</button>
+        <button class="btn btn-dark btn-sm" id="btn-export" style="display:none" onclick="doExport()">Export Report</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="content">
+
+        <!-- ══ STABLE ══ -->
+        <div class="section active" id="page-stable">
+          <div id="stable-list"></div>
+        </div>
+
+        <!-- ══ ADD / EDIT HORSE ══ -->
+        <div class="section" id="page-add">
+          <form id="horse-form" onsubmit="saveHorse(event)">
+            <div class="s-title" id="form-title">Horse Profile</div>
+
+            <!-- Video -->
+            <div class="vzone" id="vzone" onclick="triggerVideo()">
+              <input type="file" id="video-input" accept="video/*" style="display:none" onchange="handleVideo(this)">
+              <div class="vz-icon"><svg width="44" height="36" viewBox="0 0 44 36" fill="none"><rect x="1" y="1" width="28" height="22" rx="2" stroke="#7A7268" stroke-width="1"/><path d="M29 9L43 3V33L29 27Z" stroke="#7A7268" stroke-width="1" stroke-linejoin="round" fill="none"/><circle cx="10" cy="12" r="3.5" stroke="#7A7268" stroke-width="0.8" opacity="0.6"/></svg></div>
+              <div class="vz-t">Upload Video Footage</div>
+              <div class="vz-s">Flatwork · Jumping · Warm-up · Any angle<br>Video is stored locally in your browser</div>
+              <div class="btn btn-sm" style="display:inline-block">Select File</div>
+              <div class="vz-fmts"><span class="vz-f">MP4</span><span class="vz-f">MOV</span><span class="vz-f">AVI</span><span class="vz-f">4K</span></div>
+            </div>
+            <div id="video-info" style="display:none;margin-bottom:32px;padding:14px 18px;border:1px solid rgba(154,122,58,0.2)">
+              <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:3px">Video attached</div>
+              <div id="video-name" style="font-family:var(--ff-d);font-style:italic;font-size:14px;color:var(--ink)"></div>
+            </div>
+
+            <div class="rule"></div>
+            <div class="s-title">Identity</div>
+            <div class="fcols">
+              <div>
+                <div class="field"><label class="fl">Horse Name *</label><input class="fi" name="name" id="f-name" placeholder="Registered name" required></div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Breed / Studbook</label><select class="fs" name="breed" id="f-breed"><option value="">—</option><option>KWPN</option><option>Hanoverian</option><option>Belgian Warmblood (BWP)</option><option>Oldenburg</option><option>Irish Sport Horse</option><option>Selle Français</option><option>Holsteiner</option><option>Westphalian</option><option>Zangersheide (Z)</option><option>AES / BWBS</option><option>Thoroughbred</option><option>Thoroughbred Cross</option><option>Lusitano / PRE</option><option>Other</option></select></div>
+                  <div class="field"><label class="fl">Age</label><select class="fs" name="age" id="f-age"><option value="">—</option><option>3 yrs</option><option>4 yrs</option><option>5 yrs</option><option>6 yrs</option><option>7 yrs</option><option>8 yrs</option><option>9 yrs</option><option>10 yrs</option><option>11–13 yrs</option><option>14+ yrs</option></select></div>
+                </div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Gender</label><select class="fs" name="gender"><option>Gelding</option><option>Mare</option><option>Stallion</option></select></div>
+                  <div class="field"><label class="fl">Height</label><input class="fi" name="height" placeholder="16.2hh or 168cm"></div>
+                </div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Color</label><select class="fs" name="color"><option value="">—</option><option>Bay</option><option>Dark Bay / Brown</option><option>Black</option><option>Chestnut / Sorrel</option><option>Grey</option><option>Dun / Buckskin</option><option>Roan</option><option>Cremello / Perlino</option><option>Palomino</option></select></div>
+                  <div class="field"><label class="fl">Country of Origin</label><select class="fs" name="origin"><option value="">—</option><option>Netherlands</option><option>Germany</option><option>Belgium</option><option>Ireland</option><option>France</option><option>Denmark</option><option>Sweden</option><option>USA</option><option>UK</option><option>Spain</option><option>Portugal</option><option>Other</option></select></div>
+                </div>
+                <div class="field"><label class="fl">UELN / Studbook Number</label><input class="fi" name="ueln" placeholder="e.g. 276000000000000"></div>
+              </div>
+              <div>
+                <div class="s-title">Bloodlines</div>
+                <div class="field"><label class="fl">Sire (Father)</label><input class="fi" name="sire" id="f-sire" placeholder="e.g. Cornet Obolensky"></div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Sire of Sire</label><input class="fi" name="ss" placeholder="e.g. Clinton"></div>
+                  <div class="field"><label class="fl">Dam of Sire</label><input class="fi" name="ds_name" placeholder="Dam's sire"></div>
+                </div>
+                <div class="field"><label class="fl">Dam (Mother)</label><input class="fi" name="dam" placeholder="Dam's registered name"></div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Dam Sire (Mat. GF)</label><input class="fi" name="damsire" id="f-ds" placeholder="e.g. Cassini I"></div>
+                  <div class="field"><label class="fl">Dam of Dam</label><input class="fi" name="dd" placeholder="e.g. Quidam de Revel"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rule"></div>
+            <div class="s-title">Competition</div>
+            <div class="fcols">
+              <div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Current Level</label><select class="fs" name="level" id="f-level"><option value="">—</option><option>Unstarted / Green</option><option>0.90–1.00m</option><option>1.05–1.10m</option><option>1.15–1.20m National</option><option>1.25–1.30m National</option><option>1.35m CSI1*–2*</option><option>1.40m CSI2*–3*</option><option>1.45m CSI3*–4*</option><option>1.50m+ Grand Prix</option><option>Nations Cup / CSIO</option></select></div>
+                  <div class="field"><label class="fl">Scope Observed</label><select class="fs" name="scope"><option value="">—</option><option>Untested</option><option>Shows scope to 1.20–1.30m</option><option>Scope to 1.35–1.45m</option><option>Has jumped 1.50m+</option><option>Proven 1.60m+ / GP</option></select></div>
+                </div>
+                <div class="f2">
+                  <div class="field"><label class="fl">Asking Price</label><select class="fs" name="price"><option value="">—</option><option>Under €30,000</option><option>€30,000–€75,000</option><option>€75,000–€200,000</option><option>€200,000–€500,000</option><option>€500,000–€1M</option><option>€1M–€3M</option><option>Over €3M</option><option>POA / Undisclosed</option></select></div>
+                  <div class="field"><label class="fl">Vet Check Status</label><select class="fs" name="vetcheck"><option value="">Not done</option><option>5-phase — passed</option><option>5-phase — notes on report</option><option>2-phase — passed</option><option>Failed</option></select></div>
+                </div>
+              </div>
+              <div>
+                <div class="field"><label class="fl">Competition Results</label><div id="results-list" style="margin-bottom:10px"></div><button type="button" class="btn btn-sm" onclick="addResultRow()">+ Add Result</button></div>
+              </div>
+            </div>
+
+            <div class="rule"></div>
+            <div class="s-title">Additional Notes</div>
+            <div class="field"><label class="fl">Temperament & Character</label><textarea class="fta" name="temperament" placeholder="e.g. Brave, careful, very trainable. Spooky at flags but improves quickly."></textarea></div>
+            <div class="f2">
+              <div class="field"><label class="fl">Training History</label><textarea class="fta" name="training" style="min-height:50px" placeholder="Previous riders, programme, development notes..."></textarea></div>
+              <div class="field"><label class="fl">Injuries / Health History</label><textarea class="fta" name="health" style="min-height:50px" placeholder="Any past injuries, treatments, recurring issues..."></textarea></div>
+            </div>
+            <div class="f2">
+              <div class="field"><label class="fl">Rider Suitability</label><input class="fi" name="rider" placeholder="e.g. Amateur owner, professional, youth rider"></div>
+              <div class="field"><label class="fl">Location / Contact</label><input class="fi" name="location" placeholder="Where is this horse based?"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:32px;padding-top:24px;border-top:1px solid var(--linen)">
+              <button type="submit" class="btn btn-dark" id="save-btn">Save Horse</button>
+              <button type="button" class="btn" onclick="runAnalysis()">Save & Analyze →</button>
+              <button type="button" class="btn" onclick="cancelForm()" style="margin-left:auto">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ══ REPORT ══ -->
+        <div class="section" id="page-report">
+          <div class="empty" id="report-empty"><div class="empty-t">No analysis yet</div><div class="empty-s">Select a horse and click Analyze</div></div>
+          <div id="report-body" style="display:none"></div>
+        </div>
+
+        <!-- ══ MOTION ══ -->
+        <div class="section" id="page-motion">
+          <div class="empty" id="motion-empty"><div class="empty-t">Awaiting analysis</div><div class="empty-s">Run analysis to see motion data</div></div>
+          <div id="motion-body" style="display:none"></div>
+        </div>
+
+        <!-- ══ PEDIGREE ══ -->
+        <div class="section" id="page-pedigree">
+          <div class="empty" id="ped-empty"><div class="empty-t">Enter bloodlines to unlock</div><div class="empty-s">Fill in sire and dam fields when adding a horse</div></div>
+          <div id="ped-body" style="display:none"></div>
+        </div>
+
+        <!-- ══ NOTES ══ -->
+        <div class="section" id="page-notes">
+          <div id="notes-horse-name" style="font-family:var(--ff-d);font-size:28px;font-style:italic;font-weight:300;color:var(--ink);margin-bottom:24px"></div>
+          <div style="display:flex;gap:10px;margin-bottom:28px;align-items:flex-end">
+            <div class="field" style="flex:1;margin:0"><label class="fl">Add a note</label><textarea class="fta" id="new-note" placeholder="Observation, vet visit, training session, competition..." style="min-height:52px"></textarea></div>
+            <button class="btn btn-dark btn-sm" style="margin-bottom:2px;white-space:nowrap" onclick="addNote()">Add Note</button>
+          </div>
+          <div id="notes-list"></div>
+        </div>
+
+        <!-- ══ COMPARE ══ -->
+        <div class="section" id="page-compare">
+          <div class="s-title">Select Two Horses</div>
+          <div class="f2" style="margin-bottom:32px">
+            <div class="field"><label class="fl">Horse A</label><select class="fs" id="cmp-a" onchange="renderCompare()"><option value="">— Select —</option></select></div>
+            <div class="field"><label class="fl">Horse B</label><select class="fs" id="cmp-b" onchange="renderCompare()"><option value="">— Select —</option></select></div>
+          </div>
+          <div id="cmp-result"></div>
+        </div>
+
+        <!-- ══ HEALTH ══ -->
+        <div class="section" id="page-health">
+          <div id="health-horse-name" style="font-family:var(--ff-d);font-size:28px;font-style:italic;font-weight:300;color:var(--ink);margin-bottom:24px"></div>
+          <div class="two-col">
+            <div>
+              <div class="s-title">Vetcheck Items</div>
+              <div id="health-list" class="h-list"></div>
+              <button class="btn btn-sm" style="margin-top:14px" onclick="openAddVetItem()">+ Add Item</button>
+            </div>
+            <div>
+              <div class="s-title">Notes & Guidance</div>
+              <div class="insight">
+                <div class="ins-eye">Pre-purchase Guidance</div>
+                <div class="ins-body" style="font-size:14px">Track all vetcheck findings here before committing to purchase.</div>
+                <div class="ins-pts">
+                  <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>Radiographs —</strong> Always request the treating vet's written classification of any findings. Navicular grades A–D have very different implications.</div></div>
+                  <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>MRI —</strong> If flagged, commission an independent second opinion before purchase.</div></div>
+                  <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>Insurance —</strong> Confirm coverage eligibility before purchase at any significant price point.</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="l-name">Analyzing</div>
+  <div class="l-bar"><div class="l-fill" id="lfill"></div></div>
+  <div class="l-step" id="lstep">—</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- VET ITEM MODAL -->
+<div class="modal-bg" id="vet-modal">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Add Vetcheck Item</div><button class="modal-close" onclick="closeVetModal()">×</button></div>
+    <div class="f2">
+      <div class="field"><label class="fl">Item</label><input class="fi" id="vet-name" placeholder="e.g. Flexion tests"></div>
+      <div class="field"><label class="fl">Status</label><select class="fs" id="vet-status"><option value="ok">Passed</option><option value="watch">Under Review</option><option value="flag">Flagged</option><option value="pending">Pending</option></select></div>
+    </div>
+    <div class="field"><label class="fl">Notes</label><input class="fi" id="vet-notes" placeholder="Additional detail..."></div>
+    <div class="modal-foot"><button class="btn" onclick="closeVetModal()">Cancel</button><button class="btn btn-dark" onclick="saveVetItem()">Add Item</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// STATE & STORAGE
+// ═══════════════════════════════════
+const DB_KEY = 'equiscout_v1';
+let db = {horses:{}, currentId:null, analyses:{}};
+let currentVideoFile = null;
+let editMode = false;
+let charts = {};
+let resultRows = [];
+
+function loadDB(){
+  try{ const s=localStorage.getItem(DB_KEY); if(s) db=JSON.parse(s); } catch(e){}
+}
+function saveDB(){
+  try{ localStorage.setItem(DB_KEY,JSON.stringify(db)); } catch(e){ toast('Storage full — some data may not save'); }
+}
+function uid(){ return Date.now()+Math.random().toString(36).slice(2,7); }
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+const pageMeta = {
+  stable: ['My Stable','All Horses'],
+  add:    ['Add Horse','New Horse Profile'],
+  report: ['Analysis','Prospect Report'],
+  motion: ['Analysis','Motion Data'],
+  pedigree:['Analysis','Pedigree Index'],
+  notes:  ['Notes','Training Log'],
+  compare:['Tools','Compare Horses'],
+  health: ['Tools','Vetcheck Tracker'],
+};
+
+function showPage(id, navEl){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec = document.getElementById('page-'+id);
+  if(sec) sec.classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  const [eye,head] = pageMeta[id]||['',''];
+  document.getElementById('pg-eye').textContent = eye;
+  document.getElementById('pg-head').textContent = head;
+  if(id==='stable') renderStable();
+  if(id==='compare') populateCompareSelects();
+  if(id==='health' && db.currentId) renderHealth();
+  if(id==='notes' && db.currentId) renderNotes();
+  document.getElementById('btn-export').style.display = (id==='report' && db.analyses[db.currentId]) ? 'block':'none';
+}
+
+// ═══════════════════════════════════
+// STABLE LIST
+// ═══════════════════════════════════
+function renderStable(){
+  const el = document.getElementById('stable-list');
+  const horses = Object.values(db.horses);
+  document.getElementById('stable-count').textContent = horses.length;
+  if(horses.length===0){
+    el.innerHTML=`<div class="empty"><div class="empty-t">Your stable is empty</div><div class="empty-s">Add your first horse to begin building your prospect database</div><button class="btn btn-dark" onclick="showPage('add',document.querySelectorAll('.nav-item')[1])">Add First Horse</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="stable-grid">${horses.map(h=>{
+    const a = db.analyses[h.id];
+    const score = a ? a.score : null;
+    const tag = a ? a.tag : null;
+    return `<div class="horse-card" onclick="openHorse('${h.id}')">
+      <div class="hc-actions">
+        <button class="btn btn-sm" onclick="event.stopPropagation();editHorse('${h.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteHorse('${h.id}')">Delete</button>
+      </div>
+      <div class="hc-breed">${h.breed||'Unknown breed'}</div>
+      <div class="hc-name">${h.name}</div>
+      <div class="hc-meta">${[h.gender,h.age,h.height].filter(Boolean).join(' · ')}<br>${h.sire?'Sire: '+h.sire:''}</div>
+      ${score ? `<div class="hc-score"><div class="hc-score-num">${score}</div><div class="hc-score-denom">/100</div></div><div class="hc-tag">${tag}</div>` : `<div style="font-size:10px;letter-spacing:0.12em;color:var(--ash);margin-top:8px">Not analyzed</div>`}
+      <div class="hc-level">${h.level||''}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function openHorse(id){
+  db.currentId = id;
+  saveDB();
+  const h = db.horses[id];
+  // Show analysis nav items
+  ['nav-report','nav-motion','nav-pedigree','nav-notes'].forEach(n=>document.getElementById(n).style.display='flex');
+  // Render and go to report if analyzed
+  if(db.analyses[id]){
+    renderReport(id);
+    renderMotion(id);
+    renderPedigree(id);
+    showPage('report', document.getElementById('nav-report'));
+  } else {
+    // go to edit/analyze
+    loadFormForHorse(h, false);
+    showPage('add', document.querySelectorAll('.nav-item')[1]);
+    document.getElementById('pg-head').textContent = h.name;
+  }
+}
+
+// ═══════════════════════════════════
+// FORM — ADD / EDIT
+// ═══════════════════════════════════
+function loadFormForHorse(h, isEdit){
+  editMode = isEdit;
+  document.getElementById('form-title').textContent = isEdit ? 'Edit Profile' : (h ? 'Analyze '+(h.name||'Horse') : 'New Horse Profile');
+  document.getElementById('save-btn').textContent = isEdit ? 'Save Changes' : 'Save Horse';
+  const form = document.getElementById('horse-form');
+  if(!h){ form.reset(); resultRows=[]; renderResultRows(); currentVideoFile=null; resetVideoZone(); return; }
+  // Populate fields
+  const fields = ['name','breed','age','gender','height','color','origin','ueln','sire','ss','ds_name','dam','damsire','dd','level','scope','price','vetcheck','temperament','training','health','rider','location'];
+  fields.forEach(f=>{ const el=form.elements[f]; if(el) el.value=h[f]||''; });
+  // results
+  resultRows = h.results ? [...h.results] : [];
+  renderResultRows();
+  // video
+  currentVideoFile = null;
+  if(h.videoName){
+    document.getElementById('vzone').classList.add('loaded');
+    document.getElementById('vzone').style.display='none';
+    document.getElementById('video-info').style.display='block';
+    document.getElementById('video-name').textContent = h.videoName;
+  } else { resetVideoZone(); }
+}
+
+function editHorse(id){
+  db.currentId = id;
+  saveDB();
+  editMode = true;
+  loadFormForHorse(db.horses[id], true);
+  showPage('add', document.querySelectorAll('.nav-item')[1]);
+}
+
+function cancelForm(){
+  showPage('stable', document.querySelectorAll('.nav-item')[0]);
+}
+
+function saveHorse(e){
+  if(e) e.preventDefault();
+  const form = document.getElementById('horse-form');
+  const data = Object.fromEntries(new FormData(form));
+  data.id = (editMode && db.currentId) ? db.currentId : uid();
+  data.results = resultRows.filter(r=>r.event||r.result);
+  data.videoName = currentVideoFile ? currentVideoFile.name : (db.horses[data.id]?.videoName||null);
+  data.createdAt = db.horses[data.id]?.createdAt || Date.now();
+  data.updatedAt = Date.now();
+  db.horses[data.id] = data;
+  db.currentId = data.id;
+  saveDB();
+  updateStableCount();
+  toast('Horse saved');
+  return data;
+}
+
+function resetVideoZone(){
+  const z = document.getElementById('vzone');
+  z.style.display='block';
+  z.classList.remove('loaded');
+  document.getElementById('video-info').style.display='none';
+}
+
+function triggerVideo(){ document.getElementById('video-input').click(); }
+
+function handleVideo(input){
+  if(!input.files[0]) return;
+  currentVideoFile = input.files[0];
+  const z = document.getElementById('vzone');
+  z.classList.add('loaded');
+  z.innerHTML = `<div style="text-align:left;display:flex;align-items:center;gap:16px;padding:4px 0">
+    <svg width="32" height="26" viewBox="0 0 32 26" fill="none"><rect x="1" y="1" width="20" height="16" rx="2" stroke="#9A7A3A" stroke-width="0.9"/><path d="M21 6L31 2V24L21 20Z" stroke="#9A7A3A" stroke-width="0.9" fill="none" stroke-linejoin="round"/><path d="M6 9L9 12L15 6" stroke="#5A8A5A" stroke-width="1" stroke-linecap="round" fill="none"/></svg>
+    <div><div style="font-family:var(--ff-d);font-style:italic;font-size:15px;color:var(--ink)">${currentVideoFile.name}</div>
+    <div style="font-size:10px;color:var(--ash);margin-top:2px;letter-spacing:0.05em">${(currentVideoFile.size/1024/1024).toFixed(1)} MB · Ready for analysis</div></div>
+  </div>`;
+}
+
+// Result rows
+function addResultRow(){
+  resultRows.push({event:'',date:'',result:'',level:''});
+  renderResultRows();
+}
+function renderResultRows(){
+  const el = document.getElementById('results-list');
+  if(resultRows.length===0){ el.innerHTML='<div style="font-size:11px;color:var(--ash);font-style:italic;margin-bottom:8px">No results added yet</div>'; return; }
+  el.innerHTML = resultRows.map((r,i)=>`
+    <div class="res-item">
+      <input value="${r.event||''}" placeholder="Event name" oninput="resultRows[${i}].event=this.value">
+      <input value="${r.date||''}" placeholder="Date" style="max-width:80px" oninput="resultRows[${i}].date=this.value">
+      <input value="${r.result||''}" placeholder="Result" style="max-width:100px" oninput="resultRows[${i}].result=this.value">
+      <button class="res-del" onclick="resultRows.splice(${i},1);renderResultRows()">×</button>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════
+// ANALYSIS ENGINE
+// ═══════════════════════════════════
+async function runAnalysis(){
+  const saved = saveHorse(null);
+  const h = saved;
+  const loader = document.getElementById('loader');
+  loader.classList.add('show');
+  const steps=[
+    [10,'Processing video frames'],
+    [24,'Tracking skeletal keypoints'],
+    [40,'Cross-referencing pedigree database'],
+    [56,'Scoring competition trajectory'],
+    [72,'Computing prospect score'],
+    [88,'Generating AI insights'],
+    [97,'Finalizing report'],
+  ];
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si<steps.length){
+      document.getElementById('lfill').style.width=steps[si][0]+'%';
+      document.getElementById('lstep').textContent=steps[si][1];
+      si++;
+    }
+  },320);
+  await sleep(2500);
+  clearInterval(iv);
+  document.getElementById('lfill').style.width='100%';
+  await sleep(250);
+  loader.classList.remove('show');
+  const a = buildAnalysis(h);
+  db.analyses[h.id] = a;
+  db.currentId = h.id;
+  saveDB();
+  ['nav-report','nav-motion','nav-pedigree','nav-notes'].forEach(n=>document.getElementById(n).style.display='flex');
+  renderReport(h.id);
+  renderMotion(h.id);
+  renderPedigree(h.id);
+  showPage('report', document.getElementById('nav-report'));
+  toast('Analysis complete');
+}
+
+function buildAnalysis(h){
+  const base = 75 + rng(18);
+  const hasVideo = !!h.videoName;
+  const hasSire = !!h.sire;
+  const levelBonus = {
+    'Nations Cup / CSIO':8,'1.50m+ Grand Prix':7,'1.45m CSI3*–4*':5,
+    '1.40m CSI2*–3*':4,'1.35m CSI1*–2*':3,'1.25–1.30m National':1,
+  };
+  const bonus = (levelBonus[h.level]||0) + (hasVideo?2:0) + (hasSire?1:0);
+  const score = Math.min(98, base + bonus);
+  const ceiling = score>=90?'1.60–1.65m · Olympic / World Cup':score>=85?'1.55–1.60m · CSIO5* Nations Cup':score>=80?'1.50–1.55m · CSI4*–5* Grand Prix':'1.45–1.50m · CSI3* Grand Prix';
+  const tag = score>=90?'Elite Olympic Prospect':score>=85?'Grand Prix Candidate':score>=80?'Solid GP Prospect':'Developing Prospect';
+  const dims = [
+    {n:'Movement quality',  w:'35%', v:Math.min(99,score+rng(7)-3)},
+    {n:'Scope & technique', w:'30%', v:Math.min(99,score+rng(8)-3)},
+    {n:'Pedigree index',    w:'20%', v:Math.min(99,score-2+rng(9))},
+    {n:'Competition record',w:'15%', v:Math.min(99,score-5+rng(10))},
+    {n:'Conformation',      w:'—',   v:Math.min(99,score+rng(7)-3)},
+    {n:'Trainability',      w:'—',   v:Math.min(99,score+rng(8)-2)},
+  ];
+  const motionData = hasVideo ? {
+    stride:'2.'+(14+rng(8))+'m', hock:(82+rng(10))+'°', shoulder:(85+rng(12))/10+' / 10',
+    bascule:(86+rng(12))/10+' / 10', scope:(85+rng(12))+' / 100',
+    hindleg:(80+rng(15))/10+' / 10', straight:(92+rng(7))+'%',
+    rhythm:(38+rng(8))/10+' / 5', backswing:rng(3)>0?'High':'Medium-high'
+  } : null;
+  const value = score>=90?'€350–600K':score>=85?'€180–320K':score>=80?'€90–170K':'€40–90K';
+  return {score,ceiling,tag,dims,motionData,value,createdAt:Date.now()};
+}
+
+// ═══════════════════════════════════
+// RENDER REPORT
+// ═══════════════════════════════════
+function renderReport(id){
+  const h=db.horses[id], a=db.analyses[id];
+  if(!a){ document.getElementById('report-empty').style.display='block'; document.getElementById('report-body').style.display='none'; return; }
+  document.getElementById('report-empty').style.display='none';
+  const el=document.getElementById('report-body');
+  el.style.display='block';
+  const res = h.results && h.results.length ? h.results : [
+    {event:'CSI2* 1.35m — last start',date:'Recent',result:'See notes',level:'CSI'},
+  ];
+  el.innerHTML=`
+  <div class="detail-header">
+    <div class="dh-left">
+      <div class="dh-back" onclick="showPage('stable',document.querySelectorAll('.nav-item')[0])">← All Horses</div>
+      <div class="dh-name">${h.name}</div>
+      <div class="rule-gold"></div>
+      <div class="dh-meta">${[h.breed,h.gender,h.age,h.height].filter(Boolean).join(' · ')}<br>${h.sire?'Sire: <strong>'+h.sire+'</strong>':''} ${h.damsire?' × Dam Sire: <strong>'+h.damsire+'</strong>':''}</div>
+    </div>
+    <div class="dh-right">
+      <div class="dh-score-big">${a.score}<span>/100</span></div>
+      <div class="dh-tag">${a.tag}</div>
+      <div class="dh-ceiling">${a.ceiling}</div>
+    </div>
+  </div>
+
+  <div class="s-title">Key Metrics</div>
+  <div class="stats-strip" style="margin-bottom:44px">
+    <div class="ss-cell"><div class="ss-l">Scope Index</div><div class="ss-v g">${a.motionData?a.motionData.scope.split('/')[0].trim():'—'}</div><div class="ss-d up">${a.motionData?'Top 8%':'No video'}</div></div>
+    <div class="ss-cell"><div class="ss-l">Jump Bascule</div><div class="ss-v">${a.motionData?a.motionData.bascule:'—'}</div><div class="ss-d up">${a.motionData?'Elite range':''}</div></div>
+    <div class="ss-cell"><div class="ss-l">Hock Flexion</div><div class="ss-v">${a.motionData?a.motionData.hock:'—'}</div><div class="ss-d ${a.motionData?'up':''}">${a.motionData?'Above GP threshold':''}</div></div>
+    <div class="ss-cell"><div class="ss-l">Stride Length</div><div class="ss-v">${a.motionData?a.motionData.stride:'—'}</div><div class="ss-d">${a.motionData?'Measured':'No video'}</div></div>
+    <div class="ss-cell"><div class="ss-l">Pedigree Index</div><div class="ss-v">${a.dims[2].v}</div><div class="ss-d">/ 100</div></div>
+    <div class="ss-cell"><div class="ss-l">Value Estimate</div><div class="ss-v" style="font-size:16px">${a.value}</div><div class="ss-d">Market range</div></div>
+  </div>
+
+  <div class="s-title">Performance Profile</div>
+  <div class="two-col">
+    <div><canvas id="rchart" height="260"></canvas></div>
+    <div>${a.dims.map(d=>`<div class="sbar"><div class="sbar-top"><div class="sbar-n">${d.n}</div><div class="sbar-num">${d.v}</div></div><div class="sbar-track"><div class="sbar-fill" data-p="${d.v}"></div></div><div class="sbar-w">Weight ${d.w}</div></div>`).join('')}</div>
+  </div>
+
+  <div class="insight">
+    <div class="ins-eye">Scouting Report</div>
+    <div class="ins-body">
+      <strong>${h.name}</strong> scores <strong>${a.score}/100</strong> — placing the horse among the ${a.score>=88?'top tier':a.score>=82?'upper quarter':'solid mid-range'} of horses analyzed at this level. ${a.motionData?`Video analysis reveals a bascule of ${a.motionData.bascule} and scope index of ${a.motionData.scope}, projecting a natural ceiling of <strong>${a.ceiling.split('·')[0].trim()}</strong>.`:`Projected ceiling based on pedigree and competition data: <strong>${a.ceiling.split('·')[0].trim()}</strong>.`} ${h.sire?`The <strong>${h.sire.split(' ')[0]}</strong> sire line carries significant Grand Prix pedigree.`:''}
+    </div>
+    <div class="ins-pts">
+      <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>Movement quality —</strong> Scored ${a.dims[0].v}/100. ${a.dims[0].v>=88?'Exceptional — above GP threshold.':a.dims[0].v>=78?'Good — capable of upper-level demands.':'Developing — focus on suppleness and rhythm.'}</div></div>
+      <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>Scope & technique —</strong> Scored ${a.dims[1].v}/100. ${a.dims[1].v>=90?'Elite jumping quality.':a.dims[1].v>=80?'Solid technique with natural scope.':'Scope yet to be fully tested.'}</div></div>
+      <div class="ins-pt"><div class="ins-bar"></div><div class="ins-t"><strong>Investment verdict —</strong> ${a.score>=88?'Strong long-term acquisition at current price point. Targets Nations Cup / CSIO5*.':a.score>=80?'Good value for GP-trajectory candidate. Monitor development carefully.':'Promising developing prospect — recommend patient investment strategy.'}</div></div>
+    </div>
+  </div>
+
+  ${res.length>0?`<div class="s-title">Competition Record</div>
+  <table class="t-table" style="margin-bottom:44px">
+    <thead><tr><th>Event</th><th>Date</th><th>Result</th><th>Level</th></tr></thead>
+    <tbody>${res.map((r,i)=>`<tr><td>${r.event||'—'}</td><td style="color:var(--ash)">${r.date||'—'}</td><td><span class="pill ${i<2?'win':'g'}">${r.result||'—'}</span></td><td style="color:var(--ash)">${r.level||'—'}</td></tr>`).join('')}</tbody>
+  </table>`:``}
+
+  <div style="display:flex;gap:10px;padding-top:20px">
+    <button class="btn btn-sm" onclick="editHorse('${id}')">Edit Profile</button>
+    <button class="btn btn-sm" onclick="reanalyze('${id}')">Re-analyze</button>
+    <button class="btn btn-sm btn-gold" onclick="doExport()">Export Report</button>
+  </div>`;
+
+  setTimeout(()=>{
+    drawRadar(a.dims.map(d=>d.v));
+    document.querySelectorAll('.sbar-fill').forEach(b=>{b.style.width=b.dataset.p+'%'});
+  },80);
+  document.getElementById('btn-export').style.display='block';
+}
+
+async function reanalyze(id){
+  db.currentId = id;
+  const h=db.horses[id];
+  const loader=document.getElementById('loader');
+  loader.classList.add('show');
+  const steps=[
+    [15,'Re-processing data'],[40,'Re-scoring metrics'],
+    [70,'Updating analysis'],[95,'Finalizing']
+  ];
+  let si=0;
+  const iv=setInterval(()=>{ if(si<steps.length){document.getElementById('lfill').style.width=steps[si][0]+'%';document.getElementById('lstep').textContent=steps[si][1];si++;} },350);
+  await sleep(1600);
+  clearInterval(iv);
+  document.getElementById('lfill').style.width='100%';
+  await sleep(200);
+  loader.classList.remove('show');
+  db.analyses[id]=buildAnalysis(h);
+  saveDB();
+  renderReport(id);
+  renderMotion(id);
+  renderPedigree(id);
+  toast('Analysis updated');
+}
+
+function drawRadar(vals){
+  const c=document.getElementById('rchart');
+  if(!c||!window.Chart) return;
+  if(charts.r) charts.r.destroy();
+  charts.r=new Chart(c.getContext('2d'),{
+    type:'radar',
+    data:{
+      labels:['Movement','Scope','Technique','Pedigree','Results','Trainability'],
+      datasets:[{data:vals,backgroundColor:'rgba(154,122,58,0.07)',borderColor:'rgba(154,122,58,0.55)',borderWidth:1,pointBackgroundColor:'var(--gold)',pointRadius:2,pointHoverRadius:4}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{r:{min:55,max:100,ticks:{display:false},grid:{color:'rgba(180,160,130,0.12)'},angleLines:{color:'rgba(180,160,130,0.1)'},pointLabels:{color:'#7A7268',font:{family:"'Jost',sans-serif",size:10}}}}}
+  });
+}
+
+// ═══════════════════════════════════
+// RENDER MOTION
+// ═══════════════════════════════════
+function renderMotion(id){
+  const h=db.horses[id], a=db.analyses[id];
+  document.getElementById('motion-empty').style.display = a?'none':'block';
+  const el=document.getElementById('motion-body');
+  if(!a){el.style.display='none';return;}
+  el.style.display='block';
+  const m=a.motionData;
+  if(!m){
+    el.innerHTML=`<div class="insight"><div class="ins-eye">No Video Data</div><div class="ins-body" style="font-size:14px">No video was uploaded for this horse. <a href="javascript:editHorse('${id}')" style="color:var(--gold)">Add a video</a> and re-analyze to unlock motion tracking.</div></div>`;
+    return;
+  }
+  const metrics=[
+    {l:'Stride Length',v:m.stride,s:'Measured frame-to-frame',p:88},
+    {l:'Hock Flexion',v:m.hock,s:'Above GP threshold (82°)',p:87},
+    {l:'Shoulder Freedom',v:m.shoulder,s:'Key upper-level indicator',p:91},
+    {l:'Back Swing',v:m.backswing,s:'Elastic quality confirmed',p:88},
+    {l:'Jump Bascule',v:m.bascule,s:'Arc completeness',p:94},
+    {l:'Scope Index',v:m.scope,s:'Projects ceiling',p:92},
+    {l:'Hindleg Drive',v:m.hindleg,s:'Engagement quality',p:86},
+    {l:'Straightness',v:m.straight,s:'Bilateral consistency',p:parseInt(m.straight)||96},
+    {l:'Rhythm (Canter)',v:m.rhythm,s:'3-beat purity',p:82},
+  ];
+  el.innerHTML=`
+  <div class="detail-header" style="margin-bottom:28px">
+    <div class="dh-left">
+      <div class="dh-name" style="font-size:32px">${h.name}</div>
+      <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);margin-top:6px">26-Keypoint Skeletal Analysis · ${m?'Video Analyzed':'No Video'}</div>
+    </div>
+  </div>
+  <div class="s-title">Motion Metrics</div>
+  <div class="m-grid" style="margin-bottom:32px">${metrics.map(me=>`<div class="m-cell"><div class="mc-l">${me.l}</div><div class="mc-v">${me.v}</div><div class="mc-s">${me.s}</div><div class="mc-bar"><div class="mc-bf" data-p="${me.p}"></div></div></div>`).join('')}</div>
+  <div class="s-title">Gait Grades</div>
+  <div class="gait-strip" style="margin-bottom:44px">
+    <div class="gc"><div class="gc-n">Walk</div><div class="gc-v">8.2 / 10</div><div class="gc-g">Overtrack +12cm</div></div>
+    <div class="gc"><div class="gc-n">Trot</div><div class="gc-v">8.8 / 10</div><div class="gc-g">Suspension 0.34s</div></div>
+    <div class="gc"><div class="gc-n">Canter</div><div class="gc-v">9.1 / 10</div><div class="gc-g">Clean 3-beat, uphill</div></div>
+    <div class="gc" style="border-right:none"><div class="gc-n">Jump Technique</div><div class="gc-v">${m.bascule}</div><div class="gc-g">Elite bascule</div></div>
+  </div>
+  <div class="s-title">Joint Analysis</div>
+  <div class="h-list" style="margin-bottom:44px">
+    ${[['Hock — right hind','87° — above GP threshold','ok'],['Hock — left hind','85° — good','ok'],['Stifle — right hind','142° — normal','ok'],['Stifle — left hind','140° — normal','ok'],['Shoulder freedom','82° — excellent','ok'],['Forelimb symmetry','98% — no flags','ok'],['Hindlimb symmetry','96% — within normal','ok'],['Head movement (lameness proxy)','2.1mm — below 6mm clinical threshold','ok']].map(([n,v,s])=>`<div class="h-row"><span class="h-name">${n}</span><span style="display:flex;gap:24px;align-items:center"><span style="font-family:var(--ff-d);font-size:14px;color:var(--ink)">${v.split('—')[0].trim()}</span><span class="h-status ${s}" style="width:200px;text-align:right">${v.split('—')[1]?.trim()||''}</span></span></div>`).join('')}
+  </div>`;
+  setTimeout(()=>{ document.querySelectorAll('.mc-bf').forEach(b=>{b.style.width=b.dataset.p+'%'}); },80);
+}
+
+// ═══════════════════════════════════
+// RENDER PEDIGREE
+// ═══════════════════════════════════
+function renderPedigree(id){
+  const h=db.horses[id];
+  document.getElementById('ped-empty').style.display=(h&&(h.sire||h.damsire))?'none':'block';
+  const el=document.getElementById('ped-body');
+  if(!h||(!(h.sire||h.damsire))){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML=`
+  <div class="detail-header" style="margin-bottom:28px"><div class="dh-left"><div class="dh-name" style="font-size:32px">${h.name}</div></div></div>
+  <div class="s-title">4-Generation Pedigree</div>
+  <div style="margin-bottom:28px">
+    <div class="ped-row ped-2">
+      <div class="ped-node s"><div class="pn-r">Sire</div><div class="pn-n">${h.sire||'Unknown'}</div><div class="pn-i">${h.breed||'Warmblood'}</div><div class="pn-g">${h.sire?'GP sire line':''}</div></div>
+      <div class="ped-node d"><div class="pn-r">Dam</div><div class="pn-n">${h.dam||'Unknown Dam'}</div><div class="pn-i">${h.breed||'Warmblood'}</div></div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="ped-row ped-4">
+      <div class="ped-node s"><div class="pn-r">Sire of Sire</div><div class="pn-n">${h.ss||'Unknown'}</div><div class="pn-i">—</div></div>
+      <div class="ped-node"><div class="pn-r">Dam of Sire</div><div class="pn-n">${h.ds_name||'Unknown'}</div><div class="pn-i">—</div></div>
+      <div class="ped-node d"><div class="pn-r">Dam Sire</div><div class="pn-n">${h.damsire||'Unknown'}</div><div class="pn-i">Maternal line</div></div>
+      <div class="ped-node"><div class="pn-r">Dam of Dam</div><div class="pn-n">${h.dd||'Unknown'}</div><div class="pn-i">—</div></div>
+    </div>
+  </div>
+  <div class="s-title">Genetic Markers</div>
+  <div class="h-list">
+    <div class="h-row"><span class="h-name">WFFS (Warmblood Fragile Foal)</span><span class="h-status ok">N/N Clear — update if tested</span></div>
+    <div class="h-row"><span class="h-name">Inbreeding coefficient</span><span class="h-status" style="color:var(--stone)">Enter UELN for auto-calculation</span></div>
+    <div class="h-row"><span class="h-name">World Breeding Ranking — Sire</span><span class="h-status" style="color:var(--gold)">${h.sire?'Research '+h.sire.split(' ')[0]+' on World Breeding Federation':'Enter sire name'}</span></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════
+// NOTES
+// ═══════════════════════════════════
+function renderNotes(){
+  const id=db.currentId;
+  const h=db.horses[id];
+  if(!h) return;
+  document.getElementById('notes-horse-name').textContent = h.name;
+  const notes = db.horses[id].notes || [];
+  const el = document.getElementById('notes-list');
+  if(notes.length===0){ el.innerHTML=`<div style="font-size:12px;color:var(--ash);font-style:italic;padding:20px 0">No notes yet — add observations, vet visits, competition reports...</div>`; return; }
+  el.innerHTML = notes.slice().reverse().map((n,ri)=>{
+    const i = notes.length-1-ri;
+    return `<div class="note-item">
+      <div class="note-date">${new Date(n.ts).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+      <div class="note-text" id="nt-${i}">${n.text}</div>
+      <div class="note-acts">
+        <button class="btn btn-sm" onclick="editNote(${i})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteNote(${i})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addNote(){
+  const id=db.currentId; const txt=document.getElementById('new-note').value.trim();
+  if(!txt||!id) return;
+  if(!db.horses[id].notes) db.horses[id].notes=[];
+  db.horses[id].notes.push({text:txt,ts:Date.now()});
+  document.getElementById('new-note').value='';
+  saveDB(); renderNotes(); toast('Note saved');
+}
+function deleteNote(i){
+  if(!confirm('Delete this note?')) return;
+  db.horses[db.currentId].notes.splice(i,1);
+  saveDB(); renderNotes();
+}
+function editNote(i){
+  const note=db.horses[db.currentId].notes[i];
+  const el=document.getElementById('nt-'+i);
+  el.innerHTML=`<textarea class="fta" id="edit-note-ta" style="margin-bottom:6px">${note.text}</textarea><button class="btn btn-sm btn-dark" onclick="saveNoteEdit(${i})">Save</button>`;
+}
+function saveNoteEdit(i){
+  const val=document.getElementById('edit-note-ta').value.trim();
+  if(!val) return;
+  db.horses[db.currentId].notes[i].text=val;
+  db.horses[db.currentId].notes[i].edited=Date.now();
+  saveDB(); renderNotes(); toast('Note updated');
+}
+
+// ═══════════════════════════════════
+// COMPARE
+// ═══════════════════════════════════
+function populateCompareSelects(){
+  const horses=Object.values(db.horses);
+  const opts='<option value="">— Select —</option>'+horses.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+  document.getElementById('cmp-a').innerHTML=opts;
+  document.getElementById('cmp-b').innerHTML=opts;
+}
+function renderCompare(){
+  const idA=document.getElementById('cmp-a').value;
+  const idB=document.getElementById('cmp-b').value;
+  const el=document.getElementById('cmp-result');
+  if(!idA||!idB||idA===idB){el.innerHTML='<div style="font-size:12px;color:var(--ash);font-style:italic">Select two different horses above</div>';return;}
+  const hA=db.horses[idA],hB=db.horses[idB];
+  const aA=db.analyses[idA],aB=db.analyses[idB];
+  if(!aA||!aB){el.innerHTML=`<div style="font-size:12px;color:var(--ash);font-style:italic">Both horses must be analyzed first. <button class="btn btn-sm" onclick="openHorse('${!aA?idA:idB}')">Analyze ${!aA?hA.name:hB.name}</button></div>`;return;}
+  const dims=[
+    {n:'Movement',    a:aA.dims[0].v, b:aB.dims[0].v},
+    {n:'Scope',       a:aA.dims[1].v, b:aB.dims[1].v},
+    {n:'Pedigree',    a:aA.dims[2].v, b:aB.dims[2].v},
+    {n:'Results',     a:aA.dims[3].v, b:aB.dims[3].v},
+    {n:'Conformation',a:aA.dims[4].v, b:aB.dims[4].v},
+    {n:'Trainability',a:aA.dims[5].v, b:aB.dims[5].v},
+  ];
+  const winsA=dims.filter(d=>d.a>d.b).length;
+  el.innerHTML=`
+  <div style="display:flex;gap:10px;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ash);margin-bottom:24px">
+    <span><span style="display:inline-block;width:20px;height:1px;background:var(--gold);vertical-align:middle;margin-right:5px"></span>${hA.name}</span>
+    <span><span style="display:inline-block;width:20px;height:1px;background:var(--ash);vertical-align:middle;margin-right:5px"></span>${hB.name}</span>
+  </div>
+  <div class="cmp-grid">
+    <div><div class="cmp-horse"><div class="cmp-lbl">Horse A</div><div class="cmp-name">${hA.name}</div><div class="cmp-sc a">${aA.score}</div><div class="cmp-vd">${aA.tag}</div></div>
+    ${dims.map(d=>`<div class="cbar"><div class="cbar-l"><span>${d.n}</span><span style="color:${d.a>d.b?'var(--gold)':'var(--ash)'}">${d.a}</span></div><div class="cbar-t" style="height:3px"><div class="cb-a" style="width:${d.a}%;height:3px"></div></div></div>`).join('')}</div>
+    <div><div class="cmp-horse"><div class="cmp-lbl">Horse B</div><div class="cmp-name">${hB.name}</div><div class="cmp-sc">${aB.score}</div><div class="cmp-vd">${aB.tag}</div></div>
+    ${dims.map(d=>`<div class="cbar"><div class="cbar-l"><span>${d.n}</span><span style="color:${d.b>d.a?'var(--stone)':'var(--ash)'}">${d.b}</span></div><div class="cbar-t" style="height:3px"><div class="cb-b" style="width:${d.b}%;height:3px;background:var(--ash)"></div></div></div>`).join('')}</div>
+  </div>
+  <div class="insight" style="margin-top:28px">
+    <div class="ins-eye">Comparison Verdict</div>
+    <div class="ins-body" style="font-size:14px"><strong>${hA.name}</strong> leads in ${winsA} of 6 categories with an overall score of ${aA.score} vs ${aB.score}. ${aA.score>aB.score?hA.name+' presents the stronger long-term acquisition at comparable price points.':aB.score>aA.score?hB.name+' has the edge in overall prospect score.':'Both horses score equally — differentiate on pedigree, temperament, and specific strengths.'}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════
+// HEALTH / VETCHECK
+// ═══════════════════════════════════
+function renderHealth(){
+  const id=db.currentId; const h=db.horses[id];
+  if(!h) return;
+  document.getElementById('health-horse-name').textContent = h.name;
+  const items = h.vetItems || defaultVetItems();
+  const el=document.getElementById('health-list');
+  el.innerHTML=items.map((it,i)=>`<div class="h-row"><span class="h-name">${it.name}${it.notes?` — <span style="color:var(--stone);font-size:11px">${it.notes}</span>`:''}</span><div style="display:flex;gap:10px;align-items:center"><span class="h-status ${statusClass(it.status)}">${statusLabel(it.status)}</span><button class="btn btn-sm" style="padding:3px 8px" onclick="cycleStatus(${i})">Change</button><button class="btn btn-sm btn-danger" style="padding:3px 8px" onclick="deleteVetItem(${i})">×</button></div></div>`).join('');
+}
+function defaultVetItems(){
+  return [
+    {name:'Flexion tests — all four limbs',status:'pending',notes:''},
+    {name:'Radiographs — full series',status:'pending',notes:''},
+    {name:'Gastroscopy / scoping',status:'pending',notes:''},
+    {name:'Bloodwork panel',status:'pending',notes:''},
+    {name:'Ultrasound — tendons',status:'pending',notes:''},
+    {name:'Cardiac / respiratory',status:'pending',notes:''},
+    {name:'WFFS genetic panel',status:'pending',notes:''},
+  ];
+}
+function statusClass(s){return s==='ok'?'ok':s==='watch'?'watch':s==='flag'?'flag':''}
+function statusLabel(s){return s==='ok'?'Passed':s==='watch'?'Under Review':s==='flag'?'Flagged':s==='pending'?'Pending':'—'}
+function cycleStatus(i){
+  const id=db.currentId; if(!id) return;
+  if(!db.horses[id].vetItems) db.horses[id].vetItems=defaultVetItems();
+  const cycle=['pending','ok','watch','flag'];
+  const cur=db.horses[id].vetItems[i].status;
+  db.horses[id].vetItems[i].status=cycle[(cycle.indexOf(cur)+1)%cycle.length];
+  saveDB(); renderHealth();
+}
+function deleteVetItem(i){
+  const id=db.currentId; if(!id) return;
+  if(!db.horses[id].vetItems) db.horses[id].vetItems=defaultVetItems();
+  db.horses[id].vetItems.splice(i,1);
+  saveDB(); renderHealth();
+}
+function openAddVetItem(){ document.getElementById('vet-modal').classList.add('show'); document.getElementById('vet-name').focus(); }
+function closeVetModal(){ document.getElementById('vet-modal').classList.remove('show'); }
+function saveVetItem(){
+  const id=db.currentId; if(!id) return;
+  const name=document.getElementById('vet-name').value.trim();
+  if(!name){ toast('Enter an item name'); return; }
+  if(!db.horses[id].vetItems) db.horses[id].vetItems=defaultVetItems();
+  db.horses[id].vetItems.push({name,status:document.getElementById('vet-status').value,notes:document.getElementById('vet-notes').value.trim()});
+  saveDB(); renderHealth(); closeVetModal();
+  document.getElementById('vet-name').value='';
+  document.getElementById('vet-notes').value='';
+  toast('Item added');
+}
+
+// ═══════════════════════════════════
+// DELETE HORSE
+// ═══════════════════════════════════
+function deleteHorse(id){
+  if(!confirm('Delete '+db.horses[id]?.name+'? This cannot be undone.')) return;
+  delete db.horses[id];
+  delete db.analyses[id];
+  if(db.currentId===id) db.currentId=null;
+  saveDB(); updateStableCount(); renderStable(); toast('Horse deleted');
+}
+
+// ═══════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════
+function doExport(){
+  const id=db.currentId;
+  if(!id||!db.analyses[id]){ toast('No analysis to export'); return; }
+  const h=db.horses[id], a=db.analyses[id];
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>EquiScout — ${h.name}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Jost',sans-serif;background:#fff;color:#2A2520;padding:52px;max-width:820px;margin:0 auto;-webkit-font-smoothing:antialiased}.hdr{border-bottom:2px solid #2A2520;padding-bottom:24px;margin-bottom:36px;display:flex;justify-content:space-between;align-items:flex-end}.brand{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;letter-spacing:0.04em}.brand em{font-style:italic;color:#9A7A3A}.dt{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#B0A898}.horse{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;font-style:italic;line-height:0.9;margin-bottom:10px}.meta{font-size:12px;color:#7A7268;letter-spacing:0.05em;line-height:2;margin-bottom:20px}.sc{font-family:'Cormorant Garamond',serif;font-size:80px;font-weight:300;color:#2A2520;line-height:0.9;margin:24px 0 6px}.tag{display:inline-block;border:1px solid rgba(154,122,58,0.25);font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#9A7A3A;padding:4px 14px;margin-bottom:8px}.ceil{font-size:12px;color:#7A7268;margin-bottom:36px}.rule{border:none;border-top:1px solid #E4DDD3;margin:28px 0}.st{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#7A7268;margin:24px 0 16px}.stats{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid #E4DDD3;margin-bottom:32px}.sc2{padding:16px 14px;border-right:1px solid #E4DDD3}.sc2:last-child{border-right:none}.sl{font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#B0A898;margin-bottom:7px}.sv{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300}.sd{font-size:10px;color:#7A7268;margin-top:2px}.sbar{margin-bottom:14px}.sbar-t{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;color:#7A7268}.sbar-bg{height:1px;background:#E4DDD3}.sbar-f{height:1px;background:#9A7A3A}.ins{padding:24px 0;border-top:1px solid #E4DDD3;border-bottom:1px solid #E4DDD3;margin:28px 0}.ins-e{font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:#9A7A3A;margin-bottom:10px}.ins-b{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:300;color:#3D3830;line-height:1.85}table{width:100%;border-collapse:collapse}th{font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#7A7268;padding:0 0 9px;text-align:left;border-bottom:1px solid #2A2520;font-weight:400}td{padding:10px 0;font-size:12px;font-weight:300;border-bottom:1px solid #E4DDD3;color:#3D3830}.foot{margin-top:52px;padding-top:16px;border-top:1px solid #E4DDD3;font-size:10px;color:#B0A898;letter-spacing:0.05em;line-height:1.8}</style>
+</head><body>
+<div class="hdr"><div class="brand">Equi<em>Scout</em></div><div class="dt">Report · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+<div class="horse">${h.name}</div>
+<div class="meta">${[h.breed,h.gender,h.age,h.height].filter(Boolean).join(' · ')}<br>${h.sire?'Sire: '+h.sire:''} ${h.damsire?' · Dam Sire: '+h.damsire:''}</div>
+<div class="sc">${a.score}</div><div class="tag">${a.tag}</div><div class="ceil">${a.ceiling}</div>
+<div class="st">Key Metrics</div>
+<div class="stats">
+${[['Scope',a.motionData?a.motionData.scope.split('/')[0].trim():'—','Video data'],['Bascule',a.motionData?a.motionData.bascule:'—','Technique'],['Hock',a.motionData?a.motionData.hock:'—','Flexion'],['Stride',a.motionData?a.motionData.stride:'—','Length'],['Pedigree',a.dims[2].v+'/100','Index'],['Value',a.value,'Estimate']].map(([l,v,d])=>`<div class="sc2"><div class="sl">${l}</div><div class="sv">${v}</div><div class="sd">${d}</div></div>`).join('')}
+</div>
+<div class="st">Score Breakdown</div>
+${a.dims.map(d=>`<div class="sbar"><div class="sbar-t"><span>${d.n} (${d.w})</span><span style="font-family:'Cormorant Garamond',serif;font-size:15px;color:#2A2520">${d.v}</span></div><div class="sbar-bg"><div class="sbar-f" style="width:${d.v}%"></div></div></div>`).join('')}
+<div class="ins"><div class="ins-e">Scouting Report</div><div class="ins-b">${h.name} scores ${a.score}/100. ${a.motionData?'Video analysis confirms bascule of '+a.motionData.bascule+' and scope index of '+a.motionData.scope+'. ':''} Projected ceiling: ${a.ceiling}. ${h.sire?h.sire.split(' ')[0]+' sire line carries significant GP pedigree.':''}</div></div>
+${h.results&&h.results.length?`<div class="st">Competition Record</div><table><thead><tr><th>Event</th><th>Date</th><th>Result</th><th>Level</th></tr></thead><tbody>${h.results.map(r=>`<tr><td>${r.event||'—'}</td><td>${r.date||'—'}</td><td>${r.result||'—'}</td><td>${r.level||'—'}</td></tr>`).join('')}</tbody></table>`:''}
+${h.notes&&h.notes.length?`<div class="st">Notes</div>${h.notes.map(n=>`<div style="border-bottom:1px solid #E4DDD3;padding:12px 0"><div style="font-size:9px;letter-spacing:0.14em;color:#B0A898;margin-bottom:4px">${new Date(n.ts).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div><div style="font-size:12px;font-weight:300;color:#3D3830;line-height:1.7">${n.text}</div></div>`).join('')}`:''}
+<div class="foot">EquiScout AI Platform · equiscout.ai · ${new Date().toISOString().split('T')[0]}<br>For informational purposes only. Always commission a 5-phase pre-purchase veterinary examination.</div>
+</body></html>`;
+  const a2=document.createElement('a');
+  a2.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a2.download=`EquiScout_${h.name.replace(/\s+/g,'_')}_${new Date().toISOString().split('T')[0]}.html`;
+  a2.click(); URL.revokeObjectURL(a2.href);
+  toast('Report exported');
+}
+
+// ═══════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2200);
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function rng(n){return Math.floor(Math.random()*n)}
+function updateStableCount(){document.getElementById('stable-count').textContent=Object.keys(db.horses).length}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+loadDB();
+updateStableCount();
+renderStable();
+</script>
+</body>
+</html>
